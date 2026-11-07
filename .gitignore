@@ -1,0 +1,6 @@
+.venv
+*.zip
+/LandslideInventory_FarWesternNepal
+/LandslideInventory_FarWesternNepal.*
+.LandslideInventory_FarWesternNepal.zip
+.DS_Store
