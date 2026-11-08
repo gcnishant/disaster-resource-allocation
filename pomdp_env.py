@@ -5,7 +5,7 @@ import numpy as np
 class NepalDisasterEnv(gym.Env): 
     # Custom Environment for Resource Allocation in western Nepal, following gymnasium API
 
-    def __init__(self, grid_size=5, base_hazard=None):
+    def __init__(self, grid_size=5, base_hazard=None, equity_penalty_coef=0.01):
         super(NepalDisasterEnv, self).__init__()
 
         self.grid_size = grid_size
@@ -21,6 +21,10 @@ class NepalDisasterEnv(gym.Env):
         #Internal State - the TRUE disaster severity in each zone (unknown to agent)
         self.true_state = np.zeros(self.num_zones, dtype=np.float32)
 
+        # Equity: days since each zone was last visited by the rescue team
+        self.equity_penalty_coef = equity_penalty_coef
+        self.days_since_visit = np.zeros(self.num_zones, dtype=np.float32)
+
 
         #Baseline hazard probabilities (falls back to random when none is provided).
         if base_hazard is not None: 
@@ -35,6 +39,7 @@ class NepalDisasterEnv(gym.Env):
         super().reset(seed=seed)
         self.current_step = 0
         self.true_state = np.zeros(self.num_zones, dtype=np.float32)
+        self.days_since_visit = np.zeros(self.num_zones, dtype=np.float32)
         observation = self._get_observation()
         info = {}
         return observation, info
@@ -61,6 +66,13 @@ class NepalDisasterEnv(gym.Env):
         else:
             reward -= 0.5 # Wasted resources. This is the penalty for deploying to a zone with no disaster.
 
+        #2b - Equity penalty: every zone gets one day more neglected, the visited zone resets to 0,
+        # and the reward is reduced by (coef x total days of neglect) so remote zones are not abandoned.
+        self.days_since_visit += 1
+        self.days_since_visit[action] = 0
+        equity_penalty = self.equity_penalty_coef * np.sum(self.days_since_visit)
+        reward -= equity_penalty
+
         #3 - Partial Observation - Implementing communication silence
         observation = self._get_observation()
 
@@ -68,7 +80,11 @@ class NepalDisasterEnv(gym.Env):
         terminated = False
         trunacated = self.current_step >= self.max_steps
 
-        info = {"true_state": self.true_state.copy()}
+        info = {
+            "true_state": self.true_state.copy(),
+            "days_since_visit": self.days_since_visit.copy(),
+            "equity_penalty": float(equity_penalty),
+        }
 
         return observation, reward, terminated, trunacated, info 
 
@@ -89,8 +105,3 @@ class NepalDisasterEnv(gym.Env):
 
         
         return obs
-
-     
-
-
-
