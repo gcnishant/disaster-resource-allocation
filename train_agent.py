@@ -40,6 +40,24 @@ def greedy_heuristic_agent(env, episodes=50):
 
     return np.mean(total_rewards), np.std(total_rewards)
 
+def silence_aware_greedy_agent(env, episodes=50):
+    # Same as greedy, but treats -1.0 (communication silence) as maximum severity (1.0)
+    total_rewards = []
+    for _ in range(episodes):
+        obs, _ = env.reset()
+        episode_reward = 0
+        done = False
+
+        while not done:
+            action = np.argmax(np.where(obs < 0, 1.0, obs))
+            obs, reward, terminated, truncated, _ = env.step(action)
+            episode_reward += reward
+            done = terminated or truncated
+
+        total_rewards.append(episode_reward)
+
+    return np.mean(total_rewards), np.std(total_rewards)
+
 if __name__ == "__main__":
     print("Loading geographic hazard data...")
     real_hazards = get_hazard_data()
