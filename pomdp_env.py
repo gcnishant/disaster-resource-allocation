@@ -5,7 +5,7 @@ import numpy as np
 class NepalDisasterEnv(gym.Env): 
     # Custom Environment for Resource Allocation in western Nepal, following gymnasium API
 
-    def __init__(self, grid_size=5, base_hazard=None, equity_penalty_coef=0.01):
+    def __init__(self, grid_size=5, base_hazard=None, equity_penalty_coef=0):
         super(NepalDisasterEnv, self).__init__()
 
         self.grid_size = grid_size

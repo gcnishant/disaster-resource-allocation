@@ -13,7 +13,7 @@ def get_hazard_data():
 
     minx, miny, maxx, maxy = aoi.total_bounds
     counts, _, _ = np.histogram2d(points_dated.geometry.x, points_dated.geometry.y,
-                                    bins= 5, range = [[minx, miny], [miny, maxy]])
+                                    bins= 5, range = [[minx, maxx], [miny, maxy]])
     
     normalized_hazards = (counts.flatten()/counts.max()) * 0.24 + 0.01
     return normalized_hazards
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     print("\n--- TRAINING PPO AGENT ---")
     model = PPO("MlpPolicy", env, verbose =0, learning_rate = 0.0005)
 
-    model.learn(total_timesteps=20000)
+    model.learn(total_timesteps=200000)
 
     print("\n--- EVALUATING TRAINED PPO AGENT ---")
     rl_mean, rl_std = evaluate_policy(model, env, n_eval_episodes=50)
