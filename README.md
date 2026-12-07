@@ -7,7 +7,7 @@ This project models rescue-team allocation in Far-Western Nepal as a partially
 observable Markov decision process (POMDP) and asks whether communication
 **silence** can be used as evidence of damage.
 
-## Current state (mid-project, November 2026)
+## Current state (Done, December 2026)
 
 | Component | Status |
 |---|---|
@@ -21,11 +21,24 @@ observable Markov decision process (POMDP) and asks whether communication
 
 **Preliminary results** (mean ± s.d. across 5 seeds, 50 evaluation episodes each):
 
+**Original setting: silence always means severe damage**
+
 | Policy | Mean episode return |
 |---|---|
 | Silence-aware greedy | −90.7 ± 4.0 |
 | Greedy (ignores silence) | −116.7 ± 3.7 |
 | PPO, 200k steps | −142.3 ± 6.8 |
+
+**Setting s1: ambiguous silence** (damage-independent outages added; P(severe | silent) = 0.749;
+DQN trained with γ = 0.90, reward scale 0.1; mean ± s.d. across 5 seeds, 50 evaluation episodes each)
+
+| Method | Episode return (mean ± s.d.) | Worst / best seed |
+|---|---|---|
+| Silence-aware greedy | -163.9 ± 2.4 | -166.3 / -159.7 |
+| Greedy (ignores silence) | -120.8 ± 2.3 | -123.7 / -116.8 |
+| DQN: report only | -152.0 ± 4.6 | -158.7 / -146.5 |
+| DQN: + last report, days since visit | -107.3 ± 1.7 | -109.5 / -104.3 |
+| DQN: + silence duration (all four) | -107.3 ± 2.9 | -112.8 / -104.7 |
 
 ## Repository structure
 
@@ -79,6 +92,7 @@ Run every command from the repository root.
 | `python visualize_deployment.py --data LandslideInventory_FarWesternNepal --out output` | Regenerates the three report figures | under 1 min |
 | `python train_agent.py` | Quick single run: greedy vs. PPO (unseeded) | ~[X] min |
 | `python main.py` | Inspects the dataset and saves the landslide map | seconds |
+|'python run_dqn_experiments.py --gamma 0.9 --lr 5e-4 --target-update 500'
 
 All results in the report come from `run_experiments.py` and are reproducible:
 seeds 0–4 for training, 10,000–10,004 for evaluation.
