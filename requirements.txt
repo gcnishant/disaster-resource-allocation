@@ -3,3 +3,4 @@ matplotlib
 geopandas
 gymnasium
 stable-baselines3
+torch
